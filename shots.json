@@ -1,6 +1,5 @@
 [
   { "name": "1-cover.jpg", "query": "?shot=cover" },
-  { "name": "2-strike.jpg", "query": "?shot=strike" },
-  { "name": "3-wail.jpg", "query": "?shot=wail" },
-  { "name": "4-report.jpg", "query": "?shot=report" }
+  { "name": "2-wail.jpg", "query": "?shot=wail" },
+  { "name": "3-report.jpg", "query": "?shot=report" }
 ]

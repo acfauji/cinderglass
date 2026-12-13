@@ -7,6 +7,11 @@ import { STATUSES, statusArmor } from '../statuses.js';
 import { drawPreview } from './preview.js';
 import { drawLog } from './log.js';
 import { ABILITIES } from '../abilities/index.js';
+import { TERRAIN } from '../terrain.js';
+
+// The six grounds of the Cinder Glass, in board order, for the footer legend.
+const LEGEND = ['.', '~', '=', '#', '^', 'o'];
+const LEGEND_NOTE = { '~': 'slow', '=': 'cover', '#': 'blocks', '^': 'burn', o: 'mend' };
 
 export const HUD_BUTTONS = {
   endTurn: { x: 1080, y: 654, w: 184, h: 36 },
@@ -252,8 +257,8 @@ export function drawHud(ctx, battle, campaign) {
   drawUnitCard(ctx, battle);
   drawAbilities(ctx, battle);
   if (battle.preview) {
-    drawPreview(ctx, battle.preview, PANEL.x, PANEL.y + 312, PANEL.w, 96);
-    drawLog(ctx, battle, PANEL.x, PANEL.y + 414, PANEL.w, 98, 4);
+    drawPreview(ctx, battle.preview, PANEL.x, PANEL.y + 312, PANEL.w, 116);
+    drawLog(ctx, battle, PANEL.x, PANEL.y + 434, PANEL.w, 78, 3);
   } else {
     drawLog(ctx, battle, PANEL.x, PANEL.y + 312, PANEL.w, 200, 11);
   }
@@ -272,6 +277,23 @@ function drawFooter(ctx, battle) {
   ctx.font = FONT.small;
   ctx.fillStyle = PALETTE.dim;
   ctx.fillText('Click a Lampwright to select  ·  Click a lit tile to move  ·  [1] [2] abilities  ·  Click a foe to strike  ·  [E] end turn  ·  [Tab] next unit', 16, 676);
+
+  // Terrain legend: every ground named once, so a still frame explains the map.
+  let lx = 16;
+  ctx.font = FONT.tiny;
+  for (const key of LEGEND) {
+    const t = TERRAIN[key];
+    ctx.fillStyle = t.color;
+    ctx.fillRect(lx, 646, 14, 14);
+    ctx.strokeStyle = t.edge;
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(lx + 0.5, 646.5, 13, 13);
+    const note = LEGEND_NOTE[key];
+    const text = note ? `${t.name} · ${note}` : t.name;
+    ctx.fillStyle = PALETTE.dim;
+    ctx.fillText(text, lx + 20, 658);
+    lx += 20 + ctx.measureText(text).width + 14;
+  }
 
   const b = HUD_BUTTONS.endTurn;
   const active = battle.active();

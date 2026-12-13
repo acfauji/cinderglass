@@ -14,7 +14,7 @@ export const PALETTE = {
   night: '#0b0f16',
   deep: '#121a26',
   board: '#243040',
-  boardLines: '#33465e',
+  boardLines: '#46608a',
   ash: '#4a4038',
   glass: '#6f97a8',
   vent: '#3d2a24',
@@ -33,9 +33,9 @@ export const PALETTE = {
   card: '#16202d',
   cardEdge: '#2c3a4e',
   select: '#f2d479',
-  moveTile: 'rgba(111, 211, 199, 0.46)',
-  attackTile: 'rgba(217, 105, 76, 0.40)',
-  aimTile: 'rgba(242, 212, 121, 0.34)',
+  moveTile: 'rgba(111, 211, 199, 0.58)',
+  attackTile: 'rgba(217, 105, 76, 0.52)',
+  aimTile: 'rgba(242, 212, 121, 0.46)',
 };
 
 export const FONT = {

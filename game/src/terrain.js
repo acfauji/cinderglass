@@ -2,7 +2,7 @@
 // of a unit's turn. Maps are written as rows of these single characters.
 
 export const TERRAIN = {
-  '.': { id: 'floor', name: 'Glass Flat', cost: 1, cover: 0, blocks: false, color: '#2a3849', edge: '#3d5170' },
+  '.': { id: 'floor', name: 'Glass Flat', cost: 1, cover: 0, blocks: false, color: '#2e3d52', edge: '#4a617f' },
   '~': { id: 'ash', name: 'Ash Drift', cost: 2, cover: 0, blocks: false, color: '#3a332b', edge: '#5c5044' },
   '=': { id: 'glass', name: 'Shard Glass', cost: 1, cover: 2, blocks: false, color: '#28424f', edge: '#6f97a8' },
   '#': { id: 'pillar', name: 'Obsidian Pillar', cost: 99, cover: 0, blocks: true, color: '#141a24', edge: '#3a4a63' },

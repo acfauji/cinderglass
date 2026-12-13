@@ -67,12 +67,33 @@ export function drawResult(ctx, battle, won, campaign) {
   ctx.textAlign = 'center';
   ctx.font = FONT.title.replace('46px', '40px');
   ctx.fillStyle = won ? PALETTE.good : PALETTE.bad;
-  ctx.fillText(won ? 'THE LAMP HOLDS' : 'THE LAMP GOES OUT', VIEW.w / 2, 190);
+  ctx.fillText(won ? 'THE LAMP HOLDS' : 'THE LAMP GOES OUT', VIEW.w / 2, 180);
   ctx.font = FONT.head;
   ctx.fillStyle = PALETTE.text;
-  ctx.fillText(battle.map.name, VIEW.w / 2, 228);
+  ctx.fillText(battle.map.name, VIEW.w / 2, 218);
 
-  const box = { x: VIEW.w / 2 - 220, y: 270, w: 440, h: 200 };
+  // Vigil progress: the three lamps of the campaign, lit or dark.
+  const done = campaign?.results ?? [];
+  const cur = campaign?.mapIndex ?? done.length;
+  const slotColors = [];
+  for (let i = 0; i < 3; i += 1) {
+    if (done[i]) slotColors.push(done[i].won ? '#f2d479' : '#e0604f');
+    else slotColors.push(i === cur ? '#8fb8e8' : '#2c3a4e');
+  }
+  slotColors.forEach((c, i) => {
+    const x = VIEW.w / 2 - 60 + i * 60;
+    ctx.fillStyle = c;
+    ctx.beginPath();
+    ctx.arc(x, 254, 9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.font = FONT.tiny;
+    ctx.fillStyle = PALETTE.dim;
+    ctx.fillText(`vigil ${i + 1}`, x, 280);
+  });
+
+  const stats = battle.stats ?? { rounds: 0, dealt: 0, taken: 0, kills: 0, losses: 0, hits: 0, misses: 0, held: 0 };
+  const acc = stats.hits + stats.misses > 0 ? Math.round((100 * stats.hits) / (stats.hits + stats.misses)) : 100;
+  const box = { x: VIEW.w / 2 - 300, y: 300, w: 600, h: 190 };
   ctx.fillStyle = '#121a26';
   roundRect(ctx, box.x, box.y, box.w, box.h, 10);
   ctx.fill();
@@ -80,23 +101,27 @@ export function drawResult(ctx, battle, won, campaign) {
   roundRect(ctx, box.x + 0.5, box.y + 0.5, box.w - 1, box.h - 1, 10);
   ctx.stroke();
   const rows = [
-    ['Rounds fought', battle.stats.rounds],
-    ['Damage dealt', battle.stats.dealt],
-    ['Damage taken', battle.stats.taken],
-    ['Choir felled', battle.stats.kills],
-    ['Lampwrights lost', battle.stats.losses],
-    ['Hits / misses', `${battle.stats.hits} / ${battle.stats.misses}`],
+    ['Rounds fought', stats.rounds],
+    ['Damage dealt', stats.dealt],
+    ['Damage taken', stats.taken],
+    ['Choir felled', stats.kills],
+    ['Lampwrights lost', stats.losses],
+    ['Aim', `${acc}% (${stats.hits}/${stats.hits + stats.misses})`],
   ];
-  rows.forEach(([l, v], i) => statLine(ctx, l, v, box.x + 24, box.y + 40 + i * 26, box.w - 48));
+  rows.forEach(([l, v], i) => {
+    const col = i % 2;
+    const row = Math.floor(i / 2);
+    statLine(ctx, l, v, box.x + 28 + col * 288, box.y + 42 + row * 44, 232);
+  });
 
   ctx.font = FONT.name;
   ctx.fillStyle = PALETTE.text;
-  ctx.fillText(won ? 'Click to march on' : 'Click to try the vigil again', VIEW.w / 2, 510);
+  ctx.fillText(won ? 'Click to march on' : 'Click to try the vigil again', VIEW.w / 2, 528);
   if (campaign) {
     const t = finalTally(campaign);
     ctx.font = FONT.small;
     ctx.fillStyle = PALETTE.dim;
-    ctx.fillText(`campaign so far: ${t.won}/${t.maps} vigils held · ${t.kills} felled · ${t.dealt} damage`, VIEW.w / 2, 542);
+    ctx.fillText(`campaign so far: ${t.won}/${t.maps} vigils held · ${t.kills} felled · ${t.dealt} damage`, VIEW.w / 2, 558);
   }
   ctx.restore();
 }
