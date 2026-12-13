@@ -106,7 +106,7 @@ export function drawUnit(ctx, unit, opts = {}) {
   ctx.ellipse(cx, cy + 18, 20, 7, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  const r = unit.cls === 'mother' ? 24 : 19;
+  const r = unit.cls === 'mother' ? 26 : 21;
   // glow for the active unit
   if (opts.active) {
     ctx.save();
@@ -127,6 +127,14 @@ export function drawUnit(ctx, unit, opts = {}) {
   ctx.lineWidth = 3;
   ctx.strokeStyle = unit.side === 'lamp' ? '#0d2530' : '#2a0d10';
   ctx.stroke();
+  ctx.save();
+  ctx.globalAlpha = 0.9;
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = unit.side === 'lamp' ? 'rgba(111, 211, 199, 0.8)' : 'rgba(217, 105, 76, 0.8)';
+  ctx.beginPath();
+  ctx.arc(cx, cy, r + 4, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
   // inner highlight
   ctx.save();
   ctx.globalAlpha = 0.28;

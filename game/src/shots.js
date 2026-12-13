@@ -51,7 +51,7 @@ function coverScene() {
   battle.heldRounds = 2;
   place(battle, 'Korr', 4, 4);
   place(battle, 'Brann', 3, 5);
-  place(battle, 'Ishe', 5, 6);
+  place(battle, 'Ishe', 5, 5);
   place(battle, 'Vela', 2, 3);
   place(battle, 'Crawler', 5, 4);
   place(battle, 'Shade', 8, 2);
@@ -60,10 +60,10 @@ function coverScene() {
   hurt(battle, 'Crawler', 7);
   hurt(battle, 'Brute', 21);
   hurt(battle, 'Korr', 19);
-  forceTurn(battle, 'Korr');
-  battle.selectUnit(battle.units.find((u) => u.name === 'Korr'));
-  battle.chooseAbility('glass-cut');
-  battle.aim(5, 4);
+  forceTurn(battle, 'Ishe');
+  battle.selectUnit(battle.units.find((u) => u.name === 'Ishe'));
+  battle.chooseAbility('ember-shot');
+  battle.aim(9, 5);
   battle.floatAt(5, 4, '-8', '#e0604f');
   battle.floatAt(7, 6, '-5', '#e0604f');
   seedLog(battle, [

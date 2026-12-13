@@ -33,8 +33,8 @@ export const PALETTE = {
   card: '#16202d',
   cardEdge: '#2c3a4e',
   select: '#f2d479',
-  moveTile: 'rgba(111, 211, 199, 0.28)',
-  attackTile: 'rgba(217, 105, 76, 0.26)',
+  moveTile: 'rgba(111, 211, 199, 0.46)',
+  attackTile: 'rgba(217, 105, 76, 0.40)',
   aimTile: 'rgba(242, 212, 121, 0.34)',
 };
 

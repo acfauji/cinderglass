@@ -252,9 +252,10 @@ export function drawHud(ctx, battle, campaign) {
   drawUnitCard(ctx, battle);
   drawAbilities(ctx, battle);
   if (battle.preview) {
-    drawPreview(ctx, battle.preview, PANEL.x, PANEL.y + 312, PANEL.w, 110);
+    drawPreview(ctx, battle.preview, PANEL.x, PANEL.y + 312, PANEL.w, 96);
+    drawLog(ctx, battle, PANEL.x, PANEL.y + 414, PANEL.w, 98, 4);
   } else {
-    drawLog(ctx, battle, PANEL.x, PANEL.y + 312, PANEL.w, 110);
+    drawLog(ctx, battle, PANEL.x, PANEL.y + 312, PANEL.w, 200, 11);
   }
   drawFooter(ctx, battle);
 }

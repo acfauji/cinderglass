@@ -9,7 +9,7 @@ import { createCampaign, recordResult } from './campaign.js';
 import { refreshIntents, takeTurn } from './ai.js';
 import { drawBoard, tileAtPixel } from './render/board.js';
 import { drawUnit, drawIntentPlate } from './render/units.js';
-import { drawMoveField, drawAbilityRange, drawAim, drawSelectedRing } from './render/overlay.js';
+import { drawMoveField, drawAbilityRange, drawAim, drawAimLine, drawSelectedRing } from './render/overlay.js';
 import { drawFloats, drawBursts, advanceEffects, shakeOffset } from './render/effects.js';
 import { drawHud, HUD_BUTTONS } from './render/hud.js';
 import { drawTitle, drawResult, drawEnding } from './ui/menu.js';
@@ -191,16 +191,17 @@ function drawBattle() {
   drawBoard(ctx, b);
   const sel = b.selected();
   if (sel && b.phase === 'player') {
-    drawSelectedRing(ctx, sel);
     drawMoveField(ctx, b.moveTiles());
     const ab = b.currentAbility();
     if (ab) drawAbilityRange(ctx, b, sel, ab);
+    drawAimLine(ctx, sel, b.hover);
     drawAim(ctx, b.hover);
   }
   const active = b.active();
   for (const u of b.units.filter((o) => o.alive).sort((a, c) => a.y - c.y)) {
     drawUnit(ctx, u, { active: u.id === active?.id });
   }
+  if (sel && b.phase === 'player') drawSelectedRing(ctx, sel);
   for (const u of b.units.filter((o) => o.alive && o.side === 'choir')) drawIntentPlate(ctx, u);
   drawFloats(ctx, b);
   drawBursts(ctx, b);
