@@ -26,12 +26,12 @@ export function drawPreview(ctx, preview, x, y, w, h) {
 
   ctx.font = FONT.tiny;
   ctx.fillStyle = '#c9a44a';
-  ctx.fillText('ATTACK PREVIEW', x + 12, y + 16);
+  ctx.fillText('ATTACK PREVIEW', x + 12, y + 13);
 
   // Hit chance disc
   const cx = x + 38;
-  const cy = y + 54;
-  const r = 21;
+  const cy = y + 50;
+  const r = 20;
   ctx.beginPath();
   ctx.arc(cx, cy, r, 0, Math.PI * 2);
   ctx.fillStyle = '#0d1320';
@@ -42,24 +42,24 @@ export function drawPreview(ctx, preview, x, y, w, h) {
   ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * (preview.pct ?? 0)) / 100);
   ctx.stroke();
   ctx.fillStyle = PALETTE.text;
-  ctx.font = '700 17px "Segoe UI", Arial';
+  ctx.font = '700 16px "Segoe UI", Arial';
   ctx.textAlign = 'center';
-  ctx.fillText(`${preview.pct ?? 0}%`, cx, cy + 6);
+  ctx.fillText(`${preview.pct ?? 0}%`, cx, cy + 5);
   ctx.textAlign = 'left';
 
   // Title
   ctx.font = FONT.name;
   ctx.fillStyle = PALETTE.text;
-  ctx.fillText(clipTo(ctx, preview.title ?? 'Strike', inner - 60), x + 70, y + 30);
+  ctx.fillText(clipTo(ctx, preview.title ?? 'Strike', inner - 60), x + 70, y + 27);
 
   // The full math line: damage :: hit :: crit :: HP after
   ctx.font = FONT.small;
   ctx.fillStyle = '#f0c9b4';
-  ctx.fillText(clipTo(ctx, preview.dmgText ?? '', inner - 60), x + 70, y + 50);
+  ctx.fillText(clipTo(ctx, preview.dmgText ?? '', inner - 60), x + 70, y + 45);
 
   // Modifier chips
   let mx = x + 12;
-  const my = y + 72;
+  const my = y + 66;
   ctx.font = FONT.tiny;
   for (const [i, part] of (preview.parts ?? []).slice(0, 4).entries()) {
     const text = `${part.label} ${i > 0 && part.value > 0 ? '+' : ''}${part.value}`;
@@ -76,13 +76,13 @@ export function drawPreview(ctx, preview, x, y, w, h) {
   if (preview.why) {
     ctx.font = FONT.tiny;
     ctx.fillStyle = PALETTE.dim;
-    ctx.fillText(clipTo(ctx, `Why: ${preview.why}`, inner), x + 12, y + 92);
+    ctx.fillText(clipTo(ctx, `Why: ${preview.why}`, inner), x + 12, y + 84);
   }
 
-  // Counter note / ability note
-  const note = preview.lines?.length ? preview.lines[0] : 'No counterattack — the strike resolves fully';
+  // Both-side aftermath: what the target has left, what the attacker keeps.
+  const note = preview.lines?.length ? preview.lines[0] : (preview.bothHp ?? 'No counterattack — the strike resolves fully');
   ctx.font = FONT.tiny;
-  ctx.fillStyle = preview.lines?.length ? '#9fd4a0' : PALETTE.dim;
-  ctx.fillText(clipTo(ctx, note, inner), x + 12, y + h - 8);
+  ctx.fillStyle = preview.lines?.length ? '#9fd4a0' : '#e8d8b8';
+  ctx.fillText(clipTo(ctx, note, inner), x + 12, y + h - 7);
   ctx.restore();
 }

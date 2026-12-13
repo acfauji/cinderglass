@@ -38,6 +38,7 @@ export function strikePreview(battle, attacker, defender, power) {
     leaves,
     why,
     dmgText: `${dmg.min}-${dmg.max} dmg :: ${hit.pct}% to hit :: crit ${Math.round(CRIT_CHANCE * 100)}% for ${dmg.crit} :: leaves ${leaves} HP`,
+    bothHp: `${defender.name} ${defender.hp}\u2192${leaves} \u00b7 ${attacker.name} stays ${attacker.hp}/${attacker.maxHp} \u2014 no counterattack`,
   };
 }
 
