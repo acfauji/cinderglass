@@ -114,14 +114,23 @@ export function drawResult(ctx, battle, won, campaign) {
     statLine(ctx, l, v, box.x + 28 + col * 288, box.y + 42 + row * 44, 232);
   });
 
-  ctx.font = FONT.name;
-  ctx.fillStyle = PALETTE.text;
-  ctx.fillText(won ? 'Click to march on' : 'Click to try the vigil again', VIEW.w / 2, 528);
+  if (battle?.endless?.finalScore != null) {
+    ctx.font = FONT.head;
+    ctx.fillStyle = '#c9a44a';
+    ctx.fillText(`the glass keeps score: ${battle.endless.finalScore}`, VIEW.w / 2, 520);
+    ctx.font = FONT.name;
+    ctx.fillStyle = PALETTE.text;
+    ctx.fillText('Click to stand again', VIEW.w / 2, 548);
+  } else {
+    ctx.font = FONT.name;
+    ctx.fillStyle = PALETTE.text;
+    ctx.fillText(won ? 'Click to march on' : 'Click to try the vigil again', VIEW.w / 2, 528);
+  }
   if (campaign) {
     const t = finalTally(campaign);
     ctx.font = FONT.small;
     ctx.fillStyle = PALETTE.dim;
-    ctx.fillText(`campaign so far: ${t.won}/${t.maps} vigils held · ${t.kills} felled · ${t.dealt} damage`, VIEW.w / 2, 558);
+    ctx.fillText(`campaign so far: ${t.won} of 3 vigils held · ${t.kills} felled · ${t.dealt} damage · ${t.rounds} rounds`, VIEW.w / 2, 558);
   }
   ctx.restore();
 }

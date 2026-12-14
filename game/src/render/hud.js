@@ -91,16 +91,20 @@ export function drawHeader(ctx, battle, campaign) {
   ctx.fillText(battle.map.name.toUpperCase(), VIEW.w - 16, 40);
   ctx.font = FONT.small;
   ctx.fillStyle = PALETTE.dim;
-  ctx.fillText(`Vigil ${(campaign?.mapIndex ?? 0) + 1} of 3   ·   Round ${battle.round}`, VIEW.w - 16, 62);
+  if (battle.endless) {
+    ctx.fillText(`Wave ${battle.endless.wave}   ·   score ${battle.endless.score ?? 0}   ·   Round ${battle.round}`, VIEW.w - 16, 62);
+  } else {
+    ctx.fillText(`Vigil ${(campaign?.mapIndex ?? 0) + 1} of 3   ·   Round ${battle.round}`, VIEW.w - 16, 62);
+  }
   ctx.restore();
 }
 
 function drawGlyphChip(ctx, unit, x, y, size, active) {
-  // Named mini-chip: glyph, HP bar and the unit's own name in one 36x28 tile,
+  // Named mini-chip: glyph, HP bar and the unit's own name in one 40x32 tile,
   // so the whole round's order reads at a glance, enemies included.
   ctx.save();
-  const w = 36;
-  const h = 28;
+  const w = 40;
+  const h = 32;
   ctx.fillStyle = active ? '#243247' : '#1a2532';
   roundRect(ctx, x, y, w, h, 5);
   ctx.fill();
@@ -110,14 +114,14 @@ function drawGlyphChip(ctx, unit, x, y, size, active) {
   ctx.stroke();
   ctx.fillStyle = unit.color;
   ctx.beginPath();
-  ctx.arc(x + 10, y + 10, 6, 0, Math.PI * 2);
+  ctx.arc(x + 11, y + 11, 7, 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = unit.side === 'lamp' ? '#6fd3c7' : '#d9694c';
-  ctx.fillRect(x + 4, y + 17, (w - 8) * Math.max(0, unit.hp / unit.maxHp), 2.5);
-  ctx.font = '700 7px "Segoe UI", Arial';
+  ctx.fillRect(x + 4, y + 20, (w - 8) * Math.max(0, unit.hp / unit.maxHp), 3);
+  ctx.font = '700 8px "Segoe UI", Arial';
   ctx.textAlign = 'center';
   ctx.fillStyle = active ? PALETTE.text : PALETTE.dim;
-  ctx.fillText(unit.name.slice(0, 6), x + w / 2, y + 25);
+  ctx.fillText(unit.name.slice(0, 7), x + w / 2, y + 29);
   ctx.textAlign = 'left';
   ctx.restore();
 }
@@ -131,11 +135,11 @@ export function drawTurnOrder(ctx, battle) {
     .filter((u) => u && u.alive);
   let x = PANEL.x + 12;
   const active = battle.active();
-  for (const u of order.slice(0, 11)) {
+  for (const u of order.slice(0, 9)) {
     drawGlyphChip(ctx, u, x, y + 24, 36, u.id === active?.id);
-    x += 40;
+    x += 44;
   }
-  const rest = order.length - 11;
+  const rest = order.length - 9;
   if (rest > 0) {
     ctx.save();
     ctx.font = FONT.tiny;

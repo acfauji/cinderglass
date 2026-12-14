@@ -60,17 +60,26 @@ function coverScene() {
   hurt(battle, 'Crawler', 7);
   hurt(battle, 'Brute', 21);
   hurt(battle, 'Korr', 19);
+  // The line is doing its job: the warded wall, the Kindled brute, the held pools.
+  const brann = battle.units.find((u) => u.name === 'Brann');
+  const brute = battle.units.find((u) => u.name === 'Brute');
+  const vela = battle.units.find((u) => u.name === 'Vela');
+  if (brann) brann.statuses.shielded = { turns: 1 };
+  if (brute) brute.statuses.marked = { turns: 2 };
+  if (vela) vela.statuses.shielded = { turns: 1 };
   forceTurn(battle, 'Ishe');
   battle.selectUnit(battle.units.find((u) => u.name === 'Ishe'));
   battle.chooseAbility('ember-shot');
   battle.aim(9, 5);
   battle.floatAt(5, 4, '-8', '#e0604f');
   battle.floatAt(7, 6, '-5', '#e0604f');
+  battle.floatAt(3, 5, 'WARD', '#7fb8d4');
   seedLog(battle, [
     'Round 3 opens: the Choir presses the lamp pools.',
     "Vela's Kindle Mark brands the Brute.",
     'Korr moves through the shard glass.',
     'Brute is knocked back by Hammerfall.',
+    'Brann raises the Shieldwall: the line is warded.',
   ]);
   settle(battle);
   return { kind: 'battle', battle, campaign: { mapIndex: 1 } };
@@ -120,6 +129,9 @@ function wailScene() {
   hurt(battle, 'Ishe', 13);
   hurt(battle, 'Vela', 6);
   hurt(battle, 'Brute', 12);
+  // The Mother is mid-ritual: Kindled by Vela, one wail already spent.
+  const mother = battle.units.find((u) => u.name === 'Choir Mother');
+  if (mother) mother.statuses.marked = { turns: 2 };
   forceTurn(battle, 'Ishe');
   battle.selectUnit(battle.units.find((u) => u.name === 'Ishe'));
   battle.chooseAbility('snare-bolt');
@@ -136,6 +148,7 @@ function wailScene() {
     'Vela mends Ishe for 8.',
     'Korr Shattersteps the Kindled Brute for 14!',
     'Brann raises the Shieldwall.',
+    'The Mother is Kindled: her wail will not save her.',
   ]);
   settle(battle);
   return { kind: 'battle', battle, campaign: { mapIndex: 2 } };
@@ -147,15 +160,32 @@ function seedChoirmark(battle) {
 }
 
 function reportScene() {
+  // A campaign mid-war: two vigils held, the third waiting, the tally full.
   const battle = createBattle(MAPS[0], 5);
   battle.stats = { rounds: 5, dealt: 64, taken: 22, kills: 3, losses: 0, hits: 12, misses: 3, held: 0 };
   const campaign = createCampaign();
   recordResult(campaign, battle, true);
-  campaign.mapIndex = 1;
+  const second = createBattle(MAPS[1], 9);
+  second.stats = { rounds: 8, dealt: 71, taken: 30, kills: 4, losses: 1, hits: 17, misses: 5, held: 6 };
+  recordResult(campaign, second, true);
+  campaign.mapIndex = 2;
   return { kind: 'result', battle, won: true, campaign };
 }
 
-const SCENES = { cover: coverScene, strike: strikeScene, wail: wailScene, report: reportScene };
+function vigilsScene() {
+  // The vigil board mid-war: two held, the Choir Mouth waiting in the dark.
+  const campaign = createCampaign();
+  const first = createBattle(MAPS[0], 5);
+  first.stats = { rounds: 5, dealt: 64, taken: 22, kills: 3, losses: 0, hits: 12, misses: 3, held: 0 };
+  recordResult(campaign, first, true);
+  const second = createBattle(MAPS[1], 9);
+  second.stats = { rounds: 8, dealt: 71, taken: 30, kills: 4, losses: 1, hits: 17, misses: 5, held: 6 };
+  recordResult(campaign, second, true);
+  campaign.mapIndex = 2;
+  return { kind: 'vigils', campaign };
+}
+
+const SCENES = { cover: coverScene, strike: strikeScene, wail: wailScene, report: reportScene, vigils: vigilsScene };
 
 export function buildScene(name) {
   const make = SCENES[name] ?? coverScene;

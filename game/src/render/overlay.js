@@ -131,3 +131,30 @@ export function drawThreatLines(ctx, battle, unit) {
   }
   ctx.restore();
 }
+
+// The boss's threat halo: every tile the Choir Mother's wail reaches, hatched
+// so it reads as danger without hiding the ground under it.
+export function drawThreatHalo(ctx, battle) {
+  const boss = battle.units.find((u) => u.alive && u.cls === 'mother');
+  if (!boss) return;
+  ctx.save();
+  ctx.strokeStyle = 'rgba(224, 96, 79, 0.7)';
+  ctx.lineWidth = 1.6;
+  for (let y = 0; y < 8; y += 1) {
+    for (let x = 0; x < 12; x += 1) {
+      const d = Math.abs(x - boss.x) + Math.abs(y - boss.y);
+      if (d === 0 || d > 2) continue;
+      const px = BOARD.x + x * TILE;
+      const py = BOARD.y + y * TILE;
+      ctx.beginPath();
+      ctx.moveTo(px + 6, py + TILE - 6);
+      ctx.lineTo(px + TILE - 6, py + 6);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(px + 6, py + TILE / 2);
+      ctx.lineTo(px + TILE / 2, py + 6);
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+}

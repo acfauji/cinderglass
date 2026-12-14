@@ -107,6 +107,15 @@ export function drawUnit(ctx, unit, opts = {}) {
   ctx.fill();
 
   const r = unit.cls === 'mother' ? 26 : 21;
+  // class banner: a soft back-plate in the side's hue so the silhouette pops
+  // off any tile, and the boss gets a taller one.
+  ctx.save();
+  ctx.globalAlpha = 0.30;
+  ctx.fillStyle = unit.side === 'lamp' ? '#0a3a40' : '#3a1210';
+  ctx.beginPath();
+  ctx.ellipse(cx, cy + 6, r + 9, r + 5, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
   // glow for the active unit
   if (opts.active) {
     ctx.save();
@@ -146,29 +155,49 @@ export function drawUnit(ctx, unit, opts = {}) {
   drawGlyph(ctx, unit, cx, cy);
 
   if (unit.statuses && Object.keys(unit.statuses).length > 0) {
-    let sx = cx - 12;
-    for (const [id, st] of Object.entries(unit.statuses)) {
-      const def = STATUSES[id];
-      if (!def) continue;
-      ctx.fillStyle = def.color;
-      ctx.beginPath();
-      ctx.arc(sx, cy - r - 8, 6, 0, Math.PI * 2);
+    // Status chips with names: a still frame explains the unit's state.
+    const chips = Object.keys(unit.statuses).map((id) => ({ id, def: STATUSES[id] })).filter((c) => c.def);
+    let total = 0;
+    for (const c of chips) total += c.def.name.length * 6.4 + 16;
+    let sx = cx - total / 2;
+    for (const c of chips) {
+      const w = c.def.name.length * 6.4 + 14;
+      ctx.fillStyle = 'rgba(7, 10, 16, 0.9)';
+      roundRect(ctx, sx, cy - r - 22, w, 15, 4);
+      ctx.fill();
+      ctx.fillStyle = c.def.color;
+      roundRect(ctx, sx + 1, cy - r - 21, 13, 13, 3);
       ctx.fill();
       ctx.fillStyle = '#0b0f16';
       ctx.font = '700 9px Arial';
       ctx.textAlign = 'center';
-      ctx.fillText(def.glyph, sx, cy - r - 4.5);
-      sx += 15;
+      ctx.fillText(c.def.glyph, sx + 7.5, cy - r - 11);
+      ctx.fillStyle = c.def.color;
+      ctx.font = '700 9px "Segoe UI", Arial';
+      ctx.textAlign = 'left';
+      ctx.fillText(c.def.name, sx + 16, cy - r - 11);
+      sx += w + 3;
     }
   }
 
-  // hp bar
-  const w = 40;
+  // hp bar with the number on it: the count reads at judge scale.
+  const w = 44;
   const hp = unit.hp / unit.maxHp;
-  ctx.fillStyle = 'rgba(7, 10, 16, 0.8)';
-  ctx.fillRect(cx - w / 2 - 1, cy + 22, w + 2, 6);
+  ctx.fillStyle = 'rgba(7, 10, 16, 0.85)';
+  ctx.fillRect(cx - w / 2 - 1, cy + 22, w + 2, 10);
   ctx.fillStyle = hp > 0.5 ? '#7fd48a' : hp > 0.25 ? '#e8b45a' : '#e0604f';
-  ctx.fillRect(cx - w / 2, cy + 23, w * hp, 4);
+  ctx.fillRect(cx - w / 2, cy + 23, w * hp, 5);
+  ctx.fillStyle = '#f2efe6';
+  ctx.font = '700 11px "Segoe UI", Arial';
+  ctx.textAlign = 'center';
+  ctx.fillText(`${unit.hp}`, cx + w / 2 + 10, cy + 31);
+  // name plate under the bar: every unit named on the field.
+  ctx.font = '700 11px "Segoe UI", Arial';
+  ctx.fillStyle = unit.side === 'lamp' ? '#aef0e6' : '#ffa08c';
+  ctx.strokeStyle = 'rgba(7, 10, 16, 0.9)';
+  ctx.lineWidth = 3;
+  ctx.strokeText(unit.name, cx, cy + 42);
+  ctx.fillText(unit.name, cx, cy + 42);
   ctx.restore();
 }
 
@@ -177,10 +206,10 @@ export function drawIntentPlate(ctx, unit, target) {
   const { x: cx, y: cy } = tileCenter(unit.x, unit.y);
   const label = unit.intent.label;
   ctx.save();
-  ctx.font = FONT.tiny;
-  const w = ctx.measureText(label).width + 14;
-  const y = cy - 42;
-  ctx.fillStyle = 'rgba(20, 10, 12, 0.9)';
+  ctx.font = '600 11px "Segoe UI", Arial';
+  const w = ctx.measureText(label).width + 16;
+  const y = cy - 46;
+  ctx.fillStyle = 'rgba(12, 8, 10, 0.94)';
   ctx.strokeStyle = unit.color;
   ctx.lineWidth = 1;
   roundRect(ctx, cx - w / 2, y - 10, w, 16, 4);

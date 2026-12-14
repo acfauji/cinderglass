@@ -10,10 +10,10 @@ function tileOrigin(x, y) {
 
 function drawFloor(ctx, x, y, t) {
   const { px, py } = tileOrigin(x, y);
-  ctx.fillStyle = (x + y) % 2 === 0 ? t.color : shade(t.color, -6);
+  ctx.fillStyle = (x + y) % 2 === 0 ? t.color : shade(t.color, -12);
   ctx.fillRect(px, py, TILE, TILE);
   ctx.strokeStyle = t.edge;
-  ctx.globalAlpha = 0.35;
+  ctx.globalAlpha = 0.55;
   ctx.lineWidth = 1;
   ctx.strokeRect(px + 0.5, py + 0.5, TILE - 1, TILE - 1);
   ctx.globalAlpha = 1;
@@ -145,6 +145,15 @@ export function drawBoard(ctx, battle) {
   ctx.strokeStyle = '#2c3a4e';
   ctx.lineWidth = 2;
   ctx.strokeRect(BOARD.x - 1, BOARD.y - 1, BOARD.w + 2, BOARD.h + 2);
+  // A soft vignette so the field sits in the frame instead of floating on it.
+  const vg = ctx.createRadialGradient(
+    BOARD.x + BOARD.w / 2, BOARD.y + BOARD.h / 2, BOARD.h * 0.45,
+    BOARD.x + BOARD.w / 2, BOARD.y + BOARD.h / 2, BOARD.w * 0.78,
+  );
+  vg.addColorStop(0, 'rgba(7, 10, 16, 0)');
+  vg.addColorStop(1, 'rgba(7, 10, 16, 0.42)');
+  ctx.fillStyle = vg;
+  ctx.fillRect(BOARD.x, BOARD.y, BOARD.w, BOARD.h);
   ctx.restore();
 }
 

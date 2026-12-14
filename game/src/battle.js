@@ -197,6 +197,11 @@ function attachRules(b) {
         b.winner = 'lamp';
         b.log('The Choir Mother is still. The wail ends.');
       }
+    } else if (obj.type === 'survive') {
+      // The endless glass never ends by the objective; the line falling is the
+      // only loss, and the score is read when it falls.
+      b.endless = b.endless ?? null;
+      if (b.endless) b.endless.score = Math.max(0, b.round - 1) * 10 + b.stats.kills * 5 + b.stats.dealt;
     } else if (obj.type === 'hold') {
       if (b.heldRounds >= obj.rounds) {
         b.ended = true;

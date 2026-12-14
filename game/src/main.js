@@ -9,10 +9,15 @@ import { createCampaign, recordResult } from './campaign.js';
 import { refreshIntents, takeTurn } from './ai.js';
 import { drawBoard, tileAtPixel } from './render/board.js';
 import { drawUnit, drawIntentPlate } from './render/units.js';
-import { drawMoveField, drawAbilityRange, drawAim, drawAimLine, drawSelectedRing } from './render/overlay.js';
+import { drawMoveField, drawAbilityRange, drawAim, drawAimLine, drawSelectedRing, drawThreatHalo } from './render/overlay.js';
 import { drawFloats, drawBursts, advanceEffects, shakeOffset } from './render/effects.js';
 import { drawHud, HUD_BUTTONS } from './render/hud.js';
 import { drawTitle, drawResult, drawEnding } from './ui/menu.js';
+import { drawCampaignBoard } from './ui/campaign-board.js';
+import { MODES, drawModes } from './ui/modes.js';
+import { createEndlessBattle, spawnWave, endlessScore } from './endless.js';
+import { dailyConfig, dailyBrief } from './daily.js';
+import { finalTally } from './campaign.js';
 import { buildScene } from './shots.js';
 import { sfx, setMuted, isMuted } from './audio.js';
 import { unitAt } from './unit.js';
@@ -24,11 +29,13 @@ const input = createInput(canvas);
 const params = new URLSearchParams(window.location.search);
 const shotName = params.get('shot');
 
-const state = { screen: 'title', battle: null, campaign: createCampaign(), won: false };
+const state = { screen: 'title', battle: null, campaign: createCampaign(), won: false, mode: 'campaign', dailyCfg: null };
 
 if (shotName) {
   const scene = buildScene(shotName);
-  Object.assign(state, scene.kind === 'battle' ? { screen: 'battle', battle: scene.battle, campaign: scene.campaign } : { screen: scene.kind, battle: scene.battle, campaign: scene.campaign, won: scene.won });
+  if (scene.kind === 'battle') Object.assign(state, { screen: 'battle', battle: scene.battle, campaign: scene.campaign });
+  else if (scene.kind === 'vigils') Object.assign(state, { screen: 'campaign-board', campaign: scene.campaign });
+  else Object.assign(state, { screen: scene.kind, battle: scene.battle, campaign: scene.campaign, won: scene.won });
   document.title = `Cinderglass: ${shotName}`;
 }
 
@@ -44,6 +51,34 @@ function startBattle(mapIndex) {
   endAt = 0;
 }
 
+function startCampaign() {
+  state.mode = 'campaign';
+  state.campaign = createCampaign();
+  startBattle(0);
+}
+
+function startDaily() {
+  state.mode = 'daily';
+  state.dailyCfg = dailyConfig();
+  state.battle = createBattle(dailyBrief(state.dailyCfg), state.dailyCfg.seed);
+  state.screen = 'battle';
+  state.won = false;
+  refreshIntents(state.battle);
+  enemyWait = 0;
+  endAt = 0;
+}
+
+function startEndless() {
+  state.mode = 'endless';
+  state.battle = createEndlessBattle();
+  state.screen = 'battle';
+  state.won = false;
+  refreshIntents(state.battle);
+  enemyWait = 0;
+  endAt = 0;
+  spawnWave(state.battle);
+}
+
 function inRect(p, r) {
   return p.x >= r.x && p.y >= r.y && p.x <= r.x + r.w && p.y <= r.y + r.h;
 }
@@ -52,10 +87,30 @@ function abilityCardRect(i) {
   return { x: PANEL.x, y: PANEL.y + 200 + i * 54, w: PANEL.w, h: 48 };
 }
 
+function modeAt(px, py) {
+  for (let i = 0; i < MODES.length; i += 1) {
+    const x = VIEW.w / 2 - 380 + i * 260;
+    if (px >= x && px <= x + 240 && py >= 160 && py <= 440) return MODES[i].id;
+  }
+  return null;
+}
+
 function handleClicks(clicks) {
   for (const c of clicks) {
     if (state.screen === 'title') {
-      startBattle(0);
+      state.screen = 'modes';
+      sfx.select();
+      continue;
+    }
+    if (state.screen === 'modes') {
+      const pick = modeAt(c.x, c.y);
+      if (pick === 'campaign') { startCampaign(); sfx.select(); }
+      else if (pick === 'daily') { startDaily(); sfx.select(); }
+      else if (pick === 'endless') { startEndless(); sfx.select(); }
+      continue;
+    }
+    if (state.screen === 'campaign-board') {
+      startBattle(state.campaign.mapIndex);
       sfx.select();
       continue;
     }
@@ -67,10 +122,18 @@ function handleClicks(clicks) {
     if (state.screen === 'result') {
       if (state.won) {
         const next = state.campaign.mapIndex;
-        if (next < MAPS.length) startBattle(next);
-        else state.screen = 'ending';
+        if (state.mode === 'campaign' && next < MAPS.length) {
+          state.screen = 'campaign-board';
+        } else if (state.mode === 'campaign') {
+          state.screen = 'ending';
+        } else {
+          // Daily and endless replay into a fresh fight of the same mode.
+          if (state.mode === 'daily') startDaily(); else startEndless();
+        }
       } else {
-        startBattle(state.campaign.mapIndex);
+        if (state.mode === 'campaign') startBattle(state.campaign.mapIndex);
+        else if (state.mode === 'daily') startDaily();
+        else startEndless();
       }
       continue;
     }
@@ -115,7 +178,17 @@ function handleClicks(clicks) {
 function handleKeys(keys) {
   for (const k of keys) {
     if (state.screen === 'title' && (k === 'Enter' || k === ' ')) {
-      startBattle(0);
+      state.screen = 'modes';
+      continue;
+    }
+    if (state.screen === 'modes') {
+      if (k === '1') startCampaign();
+      else if (k === '2') startDaily();
+      else if (k === '3') startEndless();
+      continue;
+    }
+    if (state.screen === 'campaign-board' && (k === 'Enter' || k === ' ')) {
+      startBattle(state.campaign.mapIndex);
       continue;
     }
     if (state.screen === 'ending' && (k === 'Enter' || k === ' ')) {
@@ -154,10 +227,22 @@ function handleKeys(keys) {
 function maybeEnemyTurn(now) {
   const b = state.battle;
   if (!b) return;
+  if (state.mode === 'endless' && !b.ended) {
+    const foes = b.units.filter((u) => u.alive && u.side === 'choir').length;
+    if (foes === 0) {
+      b.log(`Wave ${b.endless.wave} is still. The glass stirs again...`);
+      b.endless.score = endlessScore(b);
+      spawnWave(b);
+    }
+  }
   if (b.ended) {
     if (!endAt) endAt = now + 900;
     if (now >= endAt) {
-      const won = b.winner === 'lamp';
+      const won = state.mode === 'endless' ? false : b.winner === 'lamp';
+      if (state.mode === 'endless') {
+        b.endless = b.endless ?? {};
+        b.endless.finalScore = endlessScore(b);
+      }
       recordResult(state.campaign, b, won);
       state.won = won;
       state.screen = 'result';
@@ -189,6 +274,7 @@ function drawBattle() {
   ctx.save();
   ctx.translate(shake.x, shake.y);
   drawBoard(ctx, b);
+  drawThreatHalo(ctx, b);
   const sel = b.selected();
   if (sel && b.phase === 'player') {
     drawMoveField(ctx, b.moveTiles());
@@ -211,6 +297,8 @@ function drawBattle() {
 
 function draw() {
   if (state.screen === 'title') drawTitle(ctx);
+  else if (state.screen === 'modes') drawModes(ctx, null);
+  else if (state.screen === 'campaign-board') drawCampaignBoard(ctx, state.campaign, finalTally(state.campaign));
   else if (state.screen === 'result') drawResult(ctx, state.battle, state.won, state.campaign);
   else if (state.screen === 'ending') drawEnding(ctx, state.campaign);
   else drawBattle();
