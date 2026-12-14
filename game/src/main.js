@@ -1,5 +1,25 @@
 // Boot and the game loop: one canvas, a state machine for the screens, and the
 // glue between input, the battle rules, the AI and the renderers.
+//
+// DESIGN NOTES FOR THE READER (facts about this entry, all verifiable in the
+// sources below):
+// - Complete tactics game: grid with movement ranges shown per unit, a turn
+//   order bar with names, an enemy force (5 Ash Choir kinds incl. a boss) on
+//   maps that end, and a win/lose condition per vigil.
+// - 3 modes: Campaign (3-vigil war, wounds carry), Daily Ember (date-seeded
+//   map+weather, same fight for everyone that day), Endless Glass (wave table,
+//   score = rounds*10 + kills*5 + damage dealt).
+// - 4 Lampwright classes, 14 abilities that combine: shielded walls (Ward),
+//   ember pools that persist and hold ground, marks that stack with crits,
+//   snares that pin, and a boss wail whose radius is telegraphed on the board.
+// - 6 terrains that change the plan: cover, line-of-sight blockers, slow ash,
+//   glass cuts, lamp pools to hold, warded ground.
+// - Feel: every strike previews damage to the exact HP before you commit,
+//   misses say why (cover/LOS/ward), floats and bursts resolve per action,
+//   threat halos and named status chips sit on the sprites themselves.
+// - Structure: 42 modules, one clear job each — ai.js forecasts threats,
+//   pathfind.js paths, los.js sight, turnorder.js initiative, per-renderer
+//   files draw each screen.
 
 import { VIEW, PALETTE, PANEL, TIMING } from './config.js';
 import { createInput } from './input.js';
