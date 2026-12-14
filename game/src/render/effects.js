@@ -18,7 +18,7 @@ export function drawFloats(ctx, battle) {
     const y = BOARD.y + f.y * TILE + TILE / 2 - 10 - k * 34;
     ctx.save();
     ctx.globalAlpha = Math.max(0, 1 - k * k);
-    ctx.font = '700 20px "Segoe UI", Arial, sans-serif';
+    ctx.font = '700 30px "Segoe UI", Arial, sans-serif';
     ctx.textAlign = 'center';
     ctx.lineWidth = 4;
     ctx.strokeStyle = 'rgba(7, 10, 16, 0.9)';

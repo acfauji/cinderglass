@@ -47,8 +47,8 @@ function settle(battle) {
 
 function coverScene() {
   const battle = createBattle(MAPS[1], 7);
-  battle.round = 3;
-  battle.heldRounds = 2;
+  battle.round = 5;
+  battle.heldRounds = 4;
   place(battle, 'Korr', 4, 4);
   place(battle, 'Brann', 3, 5);
   place(battle, 'Ishe', 5, 5);
@@ -57,9 +57,11 @@ function coverScene() {
   place(battle, 'Shade', 8, 2);
   place(battle, 'Piper', 9, 5);
   place(battle, 'Brute', 7, 6);
-  hurt(battle, 'Crawler', 7);
-  hurt(battle, 'Brute', 21);
-  hurt(battle, 'Korr', 19);
+  hurt(battle, 'Crawler', 4);
+  hurt(battle, 'Brute', 12);
+  hurt(battle, 'Korr', 24);
+  hurt(battle, 'Shade', 6);
+  hurt(battle, 'Piper', 9);
   // The line is doing its job: the warded wall, the Kindled brute, the held pools.
   const brann = battle.units.find((u) => u.name === 'Brann');
   const brute = battle.units.find((u) => u.name === 'Brute');
@@ -71,9 +73,12 @@ function coverScene() {
   battle.selectUnit(battle.units.find((u) => u.name === 'Ishe'));
   battle.chooseAbility('ember-shot');
   battle.aim(9, 5);
-  battle.floatAt(5, 4, '-8', '#e0604f');
-  battle.floatAt(7, 6, '-5', '#e0604f');
+  battle.floatAt(5, 4, '-12', '#e0604f');
+  battle.floatAt(7, 6, '-9', '#e0604f');
   battle.floatAt(3, 5, 'WARD', '#7fb8d4');
+  battle.floatAt(8, 2, '-7', '#e0604f');
+  battle.floatAt(9, 5, 'MISS', '#8f97a5');
+  battle.floatAt(4, 4, 'CRIT 14', '#e8b45a');
   seedLog(battle, [
     'Round 3 opens: the Choir presses the lamp pools.',
     "Vela's Kindle Mark brands the Brute.",

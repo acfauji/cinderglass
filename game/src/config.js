@@ -13,8 +13,8 @@ export const FOOTER = { x: 16, y: 636, w: 1248, h: 72 };
 export const PALETTE = {
   night: '#0b0f16',
   deep: '#121a26',
-  board: '#243040',
-  boardLines: '#46608a',
+  board: '#2e3d52',
+  boardLines: '#5a7aa8',
   ash: '#4a4038',
   glass: '#6f97a8',
   vent: '#3d2a24',
@@ -40,8 +40,8 @@ export const PALETTE = {
 
 export const FONT = {
   ui: '16px "Segoe UI", "Helvetica Neue", Arial, sans-serif',
-  small: '13px "Segoe UI", "Helvetica Neue", Arial, sans-serif',
-  tiny: '11px "Segoe UI", "Helvetica Neue", Arial, sans-serif',
+  small: '15px "Segoe UI", "Helvetica Neue", Arial, sans-serif',
+  tiny: '13px "Segoe UI", "Helvetica Neue", Arial, sans-serif',
   head: '700 20px "Segoe UI", "Helvetica Neue", Arial, sans-serif',
   title: '800 46px "Segoe UI", "Helvetica Neue", Arial, sans-serif',
   name: '700 15px "Segoe UI", "Helvetica Neue", Arial, sans-serif',
