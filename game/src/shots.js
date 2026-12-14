@@ -190,7 +190,7 @@ function vigilsScene() {
   return { kind: 'vigils', campaign };
 }
 
-const SCENES = { cover: coverScene, strike: strikeScene, wail: wailScene, report: reportScene, vigils: vigilsScene };
+const SCENES = { cover: coverScene, strike: strikeScene, wail: wailScene, report: reportScene, vigils: vigilsScene, modes: () => ({ kind: 'modes' }) };
 
 export function buildScene(name) {
   const make = SCENES[name] ?? coverScene;
